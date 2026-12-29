@@ -1,5 +1,6 @@
 <script setup>
 import { reactive } from 'vue'
+import { CUENTAS } from '../demo/servidor'
 import { entrar, salir, sesion } from '../estado/sesion'
 import Icono from './comunes/Icono.vue'
 import CampoClave from './formularios/CampoClave.vue'
@@ -9,7 +10,8 @@ import { usarEnvio } from './formularios/envio'
 
 // Renglones de un registro: [comienzo, final]
 const TRAZOS = [[150, 560], [150, 430], [220, 610], [220, 500], [150, 580], [150, 370], [220, 540], [150, 480]]
-const datos = reactive({ usuario: '', clave: '' })
+const datos = reactive({ usuario: CUENTAS[0].usuario, clave: CUENTAS[0].clave })
+const usar = ({ usuario, clave }) => Object.assign(datos, { usuario, clave })
 const envio = usarEnvio(async () => {
   try {
     await entrar(datos.usuario, datos.clave)
@@ -35,12 +37,14 @@ const envio = usarEnvio(async () => {
       </template>
       <template v-else>
         <h1>Análisis de logs</h1>
+        <div class="cuentas-demo" role="group" aria-label="Cuenta de ejemplo">
+          <button v-for="c in CUENTAS" :key="c.usuario" type="button" :aria-pressed="datos.usuario === c.usuario" @click="usar(c)">{{ c.titulo }}</button>
+        </div>
         <Formulario :envio="envio" boton="Entrar">
           <label for="usuario">Usuario</label>
           <input id="usuario" v-model.trim="datos.usuario" required autocomplete="username" autofocus>
           <CampoClave id="clave" v-model="datos.clave" etiqueta="Contraseña" autocomplete="current-password" />
         </Formulario>
-        <p class="tenue ayuda">¿Olvidaste la contraseña? Pide una nueva al administrador.</p>
       </template>
     </div>
   </div>

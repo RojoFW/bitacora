@@ -1,0 +1,8 @@
+/* Solo en la rama demo */
+.nota-demo { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 5; margin: 0; padding: 7px 14px; width: max-content; max-width: calc(100% - 24px); border: 1px solid var(--linea); border-radius: 6px; background: #fff; color: var(--tenue); font-size: 13px; line-height: 1.4 }
+.nota-demo b { color: #000 } .nota-demo a { color: var(--azul); text-underline-offset: 3px }
+#app:not(:has(.acceso)) ~ .nota-demo span { display: none }
+#app { padding-bottom: 56px } #app:has(.acceso) { padding-bottom: 0 }
+.cuentas-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.cuentas-demo button[aria-pressed=true] { border-color: var(--azul); background: var(--suave); color: var(--azul); font-weight: bold }
+@media (max-width: 800px) { #app:has(.acceso) ~ .nota-demo { position: static; transform: none; margin: 0 auto 16px } #app .acceso { min-height: 0 } }

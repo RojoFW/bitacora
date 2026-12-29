@@ -1,3 +1,4 @@
+import './demo/instalar'
 import { createApp } from 'vue'
 import App from './App.vue'
 import './estado/arranque'
