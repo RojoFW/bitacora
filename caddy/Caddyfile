@@ -1,0 +1,104 @@
+{
+	admin off
+	persist_config off
+	auto_https disable_redirects # la redirección de abajo respeta PUERTO_HTTPS
+	skip_install_trust
+	ocsp_stapling off # preguntaría por internet a quien emitió el certificado
+	default_sni {$PORTAL_IP:127.0.0.1} # al entrar por IP el navegador no dice a qué nombre va
+	servers {
+		protocols h1 h2
+		timeouts {
+			read_header 10s # quien abre conexiones y no termina de pedir no las acapara
+			idle 2m
+		}
+	}
+	pki {
+		ca {
+			name "Portal de logs"
+		}
+	}
+}
+
+(cabeceras) {
+	header {
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		X-Robots-Tag noindex
+		-Server
+		-Via
+	}
+}
+
+(backend) {
+	reverse_proxy backend:8000 {
+		header_up X-Real-IP {remote_host} # sustituye la que mande el navegador
+		transport http {
+			read_timeout 600s
+			write_timeout 600s
+		}
+	}
+}
+
+(portal) {
+	log
+	import cabeceras
+
+	# Los logs pasan directos al backend, sin copia intermedia
+	@logs {
+		method POST
+		path /api/subidas
+	}
+	handle @logs {
+		request_body {
+			max_size {$MAX_SUBIDA_MB:2048}MiB
+		}
+		import backend
+	}
+	# Solo para el bot, que entra por la red interna
+	handle /api/bot/* {
+		respond 404
+	}
+	handle /api/* {
+		request_body {
+			max_size 16KiB
+		}
+		import backend
+	}
+	handle /assets/* {
+		root /srv
+		@existe file
+		header @existe Cache-Control max-age=31536000
+		file_server
+	}
+	handle {
+		root /srv
+		header Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+
+	handle_errors {
+		import cabeceras
+		# Mismo formato que los errores del backend, para que la interfaz muestre el mensaje
+		@grande `{err.status_code} == 413`
+		handle @grande {
+			header Content-Type application/json
+			@subidas path /api/subidas
+			handle @subidas {
+				respond `{"detail":"El archivo supera el máximo de {$MAX_SUBIDA_MB:2048} MB."}`
+			}
+			handle {
+				respond `{"detail":"La petición es demasiado grande."}`
+			}
+		}
+	}
+}
+
+:80 {
+	header -Server
+	# Temporal: un 301 quedaría guardado en el navegador para cualquier otro programa en «localhost»
+	redir https://{host}:{$PUERTO_HTTPS:443}{uri} 302
+}
+
+import {$CERTIFICADO:interno}.caddy

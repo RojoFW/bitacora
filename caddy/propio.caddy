@@ -1,0 +1,7 @@
+# Certificado aportado en certs/. Vale para cualquier nombre o IP con que se entre.
+:443 {
+	tls /certs/portal.crt /certs/portal.key
+	# Solo aquí: con el interno y «localhost» obligaría a usar HTTPS a otros programas del equipo
+	header Strict-Transport-Security "max-age=31536000"
+	import portal
+}

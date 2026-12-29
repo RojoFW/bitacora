@@ -1,0 +1,63 @@
+/* Dashboard */
+main { padding: 34px var(--lado) 124px }
+.cargando { text-align: center; color: var(--tenue); margin-top: 12vh; animation: aparece .2s .4s both } /* si es rápido, ni se ve */
+@keyframes aparece { from { opacity: 0 } }
+.alerta { --color: var(--alerta) } .marca { --color: var(--azul) }
+.entrada > * { animation: entra .45s var(--curva) both } .entrada > :nth-child(2) { animation-delay: 60ms } .entrada > :nth-child(3) { animation-delay: 110ms } .entrada > :nth-child(n + 4) { animation-delay: 170ms }
+/* Cifras: también eligen qué dibuja el gráfico */
+.cifras { display: flex; gap: 20px 56px; align-items: flex-end; flex-wrap: wrap }
+.cifra { border: 0; padding: 0; background: none; text-align: left; opacity: .5; transition: opacity .25s } .cifra:hover { opacity: .8 } .cifra.elegida { opacity: 1 }
+.cifra b { display: block; font: bold 40px/1 var(--titulos); font-variant-numeric: tabular-nums; transition: font-size .35s var(--curva) }
+.cifra.alerta b { color: var(--alerta) } .cifra.elegida b { font-size: 88px; letter-spacing: -.03em }
+.cifra span { font: bold 17px var(--titulos) }
+.cambio { flex: 1; min-width: 240px; margin: 0; text-align: right; font-size: 15px; color: var(--tenue) }
+.cambio strong { display: block; color: #000; font: bold 24px/1.2 var(--titulos) }
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 36px; margin: 22px 0 20px; color: var(--tenue) } .filtros > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100% }
+.filtros p { margin: 0 }
+.ficha-enter-active, .ficha-leave-active { transition: opacity .2s, transform .25s var(--curva) } .ficha-enter-from, .ficha-leave-to { opacity: 0; transform: scale(.85) }
+.ficha { display: flex; align-items: center; gap: 9px; max-width: 100%; min-height: 36px; border: 0; border-radius: 18px; background: #000; color: #fff } .ficha:hover { background: var(--azul) }
+.ficha span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ficha::after { content: "×"; font-size: 17px; line-height: 1 }
+/* Por día: delante, el mes que se ve; detrás y en gris, el anterior */
+.por-dia + .por-dia { margin-top: 38px }
+.por-dia header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 14px }
+.por-dia header > div { flex: 1 1 320px } .por-dia header p, .lista > p { margin: 5px 0 0; font-size: 15px; color: var(--tenue) }
+.por-dia h2, .lista h2 { font-size: 21px }
+.por-dia header span { color: var(--tenue) }
+.por-dia header span::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 8px; vertical-align: -2px; background: var(--color) }
+.por-dia header .antes::before, .columna u, .lista u { background: var(--tenue); opacity: .3 }
+.marco { display: grid; grid-template-columns: auto 1fr; gap: 0 10px }
+.marco p { grid-column: 2; text-align: center; margin: 4px 0 0; font-weight: bold; font-size: 12px }
+.escala { display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: 12px; color: var(--tenue); margin: -9px 0 }
+.grafico { position: relative; height: clamp(170px, 100vh - 616px, 340px); display: flex; border-bottom: 2px solid #000; touch-action: pan-y; user-select: none; cursor: crosshair; background: linear-gradient(var(--linea), var(--linea)) 0 0 / 100% 1px no-repeat, linear-gradient(var(--linea), var(--linea)) 0 50% / 100% 1px no-repeat }
+.columna { flex: 1 1 0; position: relative; display: flex; justify-content: center; transition: flex-grow .5s var(--curva), opacity .25s }
+.columna i, .columna u { position: absolute; bottom: 0; border-radius: 4px 4px 0 0; transition: height .55s var(--curva); transform-origin: bottom; animation: crece .75s calc(.12s + var(--n) * 14ms) var(--curva) both }
+@keyframes crece { from { transform: scaleY(0) } }
+.columna u { width: 86%; max-width: 74px } .columna i { width: 50%; max-width: 44px; background: var(--color) }
+.columna.senalado { background: #0000000a } .columna.marcado { background: #0000001a }
+.dias { grid-column: 2; display: flex; margin-top: 7px; font-size: 12px; color: var(--tenue) }
+.dias span { flex: 1 1 0; text-align: center; overflow: hidden; transition: flex-grow .5s var(--curva) }
+.columna.fuera, .dias .fuera { flex-grow: .00001; opacity: 0; overflow: hidden }
+.globo { position: absolute; top: 0; z-index: 2; transform: translateX(-50%); transition: left .12s; pointer-events: none; white-space: nowrap; background: #000; color: #fff; border-radius: 8px; padding: 10px 14px }
+.globo b { display: block; font: bold 20px/1.2 var(--titulos) } .globo em { display: block; font-style: normal; color: var(--linea) }
+/* Listas */
+.listas { display: grid; grid-template-columns: 1fr 1.25fr; gap: 38px 56px; margin-top: 38px; padding-right: 176px }
+.columnas { display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px; padding-bottom: 6px; border-bottom: 1px solid var(--linea); color: var(--tenue); font-size: 13px } .columnas b { font-weight: normal } .columnas small { width: 68px; text-align: right; font-size: 13px }
+.lista .vacia-lista { margin-top: 18px }
+.lista button { display: grid; grid-template: "nombre cifra cambio" "barra barra barra" / 1fr auto 68px; gap: 7px 12px; align-items: center; width: 100%; border: 0; border-radius: 6px; background: none; padding: 11px 0; text-align: left; transition: opacity .3s, scale .1s }
+.lista .sola { grid-template: "nombre cifra" "barra barra" / 1fr auto }
+.lista span { grid-area: nombre; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px } .lista span small { display: block; font-size: 13px; color: var(--tenue) }
+.lista button:hover span { color: var(--azul) } .lista .elegida span { font-weight: bold } .lista .elegida small { font-weight: normal }
+.lista b { grid-area: cifra; font: bold 18px var(--titulos); font-variant-numeric: tabular-nums } .lista .columnas b { font: inherit }
+.lista button > small { grid-area: cambio; text-align: right; color: var(--tenue); font-size: 13px }
+.lista em { grid-area: barra; position: relative; height: 14px }
+.lista u, .lista i { position: absolute; left: 0; border-radius: 0 4px 4px 0; transition: width .5s var(--curva); transform-origin: left; animation: estira .7s calc(.2s + var(--n) * 60ms) var(--curva) both }
+@keyframes estira { from { transform: scaleX(0) } }
+.lista u { height: 14px } .lista i { top: 3px; height: 8px; background: var(--color) }
+.lista .vacia { opacity: 0 }
+.texto-enter-active, .texto-leave-active { transition: opacity .2s } .texto-enter-from, .texto-leave-to { opacity: 0 }
+.sube-enter-active, .sube-leave-active { transition: opacity .25s, transform .35s var(--curva) } .sube-enter-from, .sube-leave-to { opacity: 0; transform: translateY(16px) }
+.vacio { max-width: 760px; margin: 4vh 0 }
+.vacio h1 { font-size: 46px; margin: 0 0 14px } .vacio p { font-size: 15px; margin: 0 0 24px; color: var(--tenue) }
+.marca-de-agua { position: fixed; right: 24px; bottom: 12px; width: 110px; aspect-ratio: 216 / 164; opacity: .8; pointer-events: none; transition: opacity .2s; z-index: 1 }
+.marca-de-agua.oculta { opacity: 0 }

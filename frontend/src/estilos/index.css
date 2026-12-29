@@ -1,0 +1,9 @@
+/* El orden importa: las reglas adaptables van al final */
+@import './base.css';
+@import './barra.css';
+@import './menu.css';
+@import './tablero.css';
+@import './paneles.css';
+@import './notificaciones.css';
+@import './acceso.css';
+@import './adaptable.css';

@@ -1,0 +1,10 @@
+/* Menús */
+.menu { position: fixed; inset: auto; margin: 0; width: 280px; max-height: 75vh; overflow: auto; border: 0; border-radius: 10px; padding: 6px; box-shadow: 0 18px 50px #0005; color: #000 }
+.menu:popover-open { animation: despliega .2s var(--curva) both; transform-origin: top }
+@keyframes despliega { from { opacity: 0; transform: translateY(-8px) scaleY(.96) } }
+.menu button { width: 100%; border: 0; text-align: left; display: block; padding: 9px 10px; overflow-wrap: anywhere }
+.menu button:hover, .menu [aria-current=true] { background: var(--suave) }
+.menu [aria-current=true] { font-weight: bold }
+.menu small { float: right; color: var(--tenue); font-weight: normal; font-size: 12px }
+.menu p { margin: 6px 10px 8px; font-weight: bold }
+.menu .nueva { color: var(--azul); border-top: 1px solid var(--linea); border-radius: 0; margin-top: 4px }

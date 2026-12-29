@@ -1,0 +1,5 @@
+{
+  "positive": ["Agrega al portal los logs de pfSense, tengo un archivo de muestra", "Crea un dashboard para los accesos de Windows", "Activa el tipo Squid en la próxima versión", "El cliente quiere ver los países de origen en el dashboard de Suricata"],
+  "near_miss": ["Adapta el portal a la marca de otra empresa", "Mueve el botón de exportar a la izquierda", "Restablece la contraseña de un cliente"],
+  "holdout": ["Una empresa nos va a mandar los registros de su Fortinet cada mes"]
+}

@@ -1,0 +1,12 @@
+# Squid: access.log con el formato original («squid»). La página se guarda sin sus parámetros.
+# https://wiki.squid-cache.org/Features/LogFormat
+fecha: fecha
+requeridos: [accion]
+patrones:
+  - '(?P<fecha>\d+\.\d+) +(?P<duracion_ms>-?\d+) (?P<equipo>\S+) (?P<resultado>[A-Z_]+)/(?P<codigo>\d{3}) (?P<bytes>\d+) (?P<metodo>\S+) (?:(?P<error>error:\S*)|(?:(?P<esquema>[A-Za-z][\w+.-]*)://)?(?:[^/@\s]*@)?(?P<sitio>\[[^\]\s]+\]|[^/:\s]+)(?::(?P<puerto>\d+))?(?P<pagina>/[^?\s]*)?\S*) (?P<usuario>\S+) (?P<ruta>[^/\s]+)/(?P<ip_destino>\S+) (?P<tipo_contenido>\S+).*'
+reglas:
+  - {poner: {accion: Permitido}}
+  - {si: {resultado: '.*DENIED.*'}, poner: {accion: Bloqueado}}
+  # 407 no es un bloqueo: el proxy pide la contraseña y el navegador lo repite
+  - {si: {resultado: '.*DENIED.*', codigo: '407'}, poner: {accion: Pide contraseña}}
+numeros: [duracion_ms, bytes]

@@ -1,0 +1,14 @@
+.env
+certs/*
+!certs/.gitkeep
+paquete/
+descargas/
+/copias/
+backend/wheels/
+telegram/wheels/
+lector/target/
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+.codegraph/
+.atl/

@@ -1,0 +1,79 @@
+/* Paneles laterales: cabecera y resumen sobre el color de la marca, contenido en blanco y la acción fija al pie */
+dialog { border: 0; padding: 0; color: #000 }
+dialog::backdrop { background: #0007; animation: aparece .25s both }
+.panel { margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(480px, 100vw); max-width: none; overflow: hidden; box-shadow: -10px 0 40px #0004 }
+.panel[open] { animation: panel-entra .34s var(--curva) both }
+.panel-leave-active[open] { animation: panel-sale .2s ease-in both } .panel-leave-active::backdrop { animation: desaparece .3s both }
+@keyframes desaparece { to { opacity: 0 } }
+@keyframes panel-entra { from { transform: translateX(100%) } }
+@keyframes panel-sale { to { transform: translateX(100%) } }
+.hoja-dialogo { height: 100%; display: flex; flex-direction: column }
+.panel header { display: flex; justify-content: space-between; align-items: center; padding: 14px 14px 4px 24px; background: var(--azul); color: #fff }
+.panel header :focus-visible, .resumen :focus-visible { outline-color: #fff }
+.panel h2 { font-size: 20px }
+.cerrar { width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; display: grid; place-items: center; transition: background .15s, transform .25s var(--curva) }
+.cerrar:hover { background: #ffffff2b; transform: rotate(90deg) }
+.cuerpo { flex: 1; overflow: hidden auto; scrollbar-width: none; display: flex; flex-direction: column; padding: 0 24px }
+.cuerpo > *, .vista > * { flex: none }
+.vista, .panel form:not(.ajuste) { flex: 1 0 auto; display: flex; flex-direction: column }
+.cuerpo > p { margin: 18px 0 0 }
+.vista > p { margin: 18px 0 0 }
+.resumen { background: var(--azul); color: #fff; margin: 0 -24px; padding: 8px 24px 26px } .resumen p { margin: 0 }
+.resumen strong { display: block; font: bold 32px/1.12 var(--titulos); margin-top: 4px; overflow-wrap: anywhere }
+.resumen > button:not(.volver) { margin-top: 18px; border: 0; color: var(--azul); font-weight: bold }
+.resumen > button:not(.volver):hover { background: #000; color: #fff }
+.volver { display: flex; align-items: center; gap: 4px; margin: 0 0 8px -8px; padding: 0 12px 0 4px; border: 0; background: none; color: #fff } .volver:hover { background: #ffffff2b }
+.volver .icono { width: 18px; transition: transform .2s var(--curva) } .volver:hover .icono { transform: translateX(-3px) }
+.panel .pie { position: sticky; bottom: 0; z-index: 1; margin: auto -24px 0; padding: 14px 24px 20px; background: #fff; border-top: 1px solid var(--linea) }
+.panel form > :nth-last-child(2) { margin-bottom: 24px }
+.panel .pie .ancho { margin: 0; min-height: 46px; font-weight: bold }
+.panel .fallo p { margin: 0 0 12px }
+/* Filas que se abren */
+.filtro { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 18px 0 12px; background: #fff }
+.grupo { margin-top: 10px } .grupo:last-of-type { margin-bottom: 24px }
+.grupo h3, .seccion h3 { font-size: 15px; color: var(--tenue) } .grupo h3 { margin: 12px 0 2px; overflow-wrap: anywhere }
+.opcion { display: flex; align-items: center; gap: 12px; width: calc(100% + 24px); min-height: 56px; margin: 0 -12px; padding: 8px 12px; border: 0; border-radius: 8px; background: none; text-align: left; transition: background .15s; animation: entra .3s calc(min(var(--n), 10) * 25ms) var(--curva) both }
+.opcion:hover { background: var(--suave) }
+.opcion span { flex: 1; overflow-wrap: anywhere } .opcion b { font: bold 16px/1.3 var(--titulos) } .opcion small { display: block; font-size: 13px; color: var(--tenue) }
+.vacio-lista { margin: 18px 0; animation: entra .3s var(--curva) both }
+.opcion .ojo { color: #000; font-weight: bold }
+.opcion .icono { width: 18px; color: var(--azul); transition: transform .2s var(--curva) } .opcion:hover .icono { transform: translateX(4px) }
+/* Detalle: un ajuste por bloque */
+.ajuste { padding: 20px 0; border-bottom: 1px solid var(--linea) } .ajuste:last-child { border: 0 }
+.ajuste h3 { font-size: 17px } .ajuste label { margin-top: 0 } .ajuste .nota { margin: 6px 0 14px }
+.con-boton { display: flex; gap: 8px } .con-boton input { width: 96px }
+.pregunta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px } .pregunta b { margin-right: auto }
+/* Configuración: filas iguales por grupos; cada una abre su ventana */
+.ajustes { padding-top: 24px } .ajustes:last-of-type { padding-bottom: 28px }
+.ajustes h3 { font-size: 13px; color: var(--tenue); margin-bottom: 6px }
+.ajustes .opcion { min-height: 64px; gap: 14px }
+.ficha-icono { width: 40px; height: 40px; flex: none; border-radius: 10px; background: var(--suave); display: grid; place-items: center; transition: background .15s }
+.opcion .ficha-icono .icono, .opcion:hover .ficha-icono .icono { width: 20px; transform: none } .opcion:hover .ficha-icono { background: #fff }
+.agrega .ficha-icono { background: none; box-shadow: inset 0 0 0 1.5px var(--linea) } .agrega b { color: var(--azul) }
+/* De la lista al detalle y vuelta */
+.avanza-enter-active, .avanza-leave-active, .vuelve-enter-active, .vuelve-leave-active { transition: opacity .16s, transform .2s var(--curva) }
+.avanza-enter-from, .vuelve-leave-to { opacity: 0; transform: translateX(28px) } .avanza-leave-to, .vuelve-enter-from { opacity: 0; transform: translateX(-28px) }
+/* Ventanas: una sola tarea en el centro */
+.modal { width: min(420px, calc(100vw - 32px)); border-radius: 14px; overflow: hidden auto; box-shadow: 0 24px 70px #0006 }
+.modal[open] { animation: surge .45s var(--curva) both }
+.modal.panel-leave-active[open] { animation: se-retira .35s ease-in both }
+@keyframes surge { from { opacity: 0; transform: translateY(24px) scale(.94) } }
+@keyframes se-retira { to { opacity: 0; transform: translateY(-32px) scale(.92) } }
+.modal header { display: grid; justify-items: center; gap: 12px; padding: 28px 24px 24px; background: var(--azul); color: #fff; text-align: center } .modal h2 { font-size: 24px }
+.modal header span { width: 52px; height: 52px; border-radius: 50%; background: #fff; color: var(--azul); display: grid; place-items: center } .modal header .icono { width: 26px }
+.contenido { padding: 6px 24px 24px } .modal [readonly] { background: var(--fondo) }
+.modal .pie { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px } .modal .pie button { flex: 1; margin: 0; min-height: 46px; font-weight: bold } .modal .fallo { flex-basis: 100% } .modal .fallo:empty { display: none }
+.importante { margin: 12px 0 0; padding: 10px 12px; border-radius: 6px; background: var(--suave); color: var(--azul); font-weight: bold; text-align: center }
+.importante::first-letter { text-transform: uppercase }
+.repaso { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 16px 0 0 } .repaso dt { color: var(--tenue) } .repaso dd { margin: 0; font-weight: bold; text-align: right; overflow-wrap: anywhere }
+.otras { display: flex; gap: 10px; margin-top: 14px } .otras > * { flex: 1 } .otras:has(.pregunta) > button { display: none }
+.exito header path { stroke-dasharray: 24; animation: marca .5s .3s var(--curva) both }
+@keyframes marca { from { stroke-dashoffset: 24 } }
+.copiar input { font: bold 18px monospace; padding-right: 100px } .copiar .ver { right: 48px; border: 0; border-radius: 0; color: var(--tenue) } .copiar button:not(.ver) { border-left: 1px solid #8b9099; border-radius: 0 6px 6px 0; color: var(--azul) } .copiar button:hover { background: var(--suave) }
+/* Revisar una subida */
+.confirmar { width: min(400px, calc(100vw - 32px)); border-radius: 10px; padding: 24px }
+.confirmar[open] { animation: entra .3s var(--curva) both }
+.confirmar p { margin: 8px 0 } .confirmar p:first-child { margin: 0 0 4px; font-weight: bold; color: var(--azul) }
+.confirmar h2 { font-size: 26px }
+.confirmar .nota { background: var(--fondo); color: #000; padding: 10px 12px 10px 28px; border-radius: 6px; margin: 14px 0; overflow-wrap: anywhere } .confirmar li + li { margin-top: 6px }
+.confirmar button { width: 100%; margin-top: 8px }

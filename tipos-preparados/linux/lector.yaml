@@ -1,0 +1,28 @@
+# Linux: /var/log/auth.log (Debian, Ubuntu) o /var/log/secure (Red Hat). Puede reunir varios servidores.
+# El primer patrón que coincide decide los campos; el último acepta el resto de las líneas,
+# salvo las de filterlog, que son del cortafuegos pfSense.
+# Si syslog agrupa repeticiones («message repeated 5 times»), se cuentan como un solo evento.
+# De las órdenes de administrador se guarda el programa y no sus argumentos, que pueden llevar contraseñas.
+fecha: fecha
+requeridos: [equipo]
+identidad: equipo   # para avisar si el log parece de otra institución
+patrones:
+  - '(?P<fecha>[A-Z][a-z]{2} +\d+ [\d:]{8}|\d{4}-\S+) (?P<equipo>\S+) (?P<proceso>sshd(?:-session)?)(?:\[\d+\])?: (?:message repeated \d+ times: \[ )?(?P<_ssh>Failed|Accepted) (?P<metodo>\S+) for (?P<cuenta_inexistente>invalid user )?(?P<usuario>.*) from (?P<origen>\S+) port (?P<puerto>\d+).*'
+  - '(?P<fecha>[A-Z][a-z]{2} +\d+ [\d:]{8}|\d{4}-\S+) (?P<equipo>\S+) (?P<proceso>sudo)(?:\[\d+\])?:  *(?P<usuario>\S+) : (?P<_sudo>(?:(?!USER=).)*(?:USER=(?P<como>\S+) ; )?.*?(?:COMMAND=(?P<programa>\S+).*)?)'
+  - '(?P<fecha>[A-Z][a-z]{2} +\d+ [\d:]{8}|\d{4}-\S+) (?P<equipo>\S+) (?P<proceso>login)(?:\[\d+\])?: (?P<_login>FAILED LOGIN).*'
+  - '(?P<fecha>[A-Z][a-z]{2} +\d+ [\d:]{8}|\d{4}-\S+) (?P<equipo>\S+) (?P<proceso>useradd)(?:\[\d+\])?: (?P<_alta>new user): name=(?P<usuario>[^,]+),.*'
+  - '(?P<fecha>[A-Z][a-z]{2} +\d+ [\d:]{8}|\d{4}-\S+) (?P<equipo>\S+) (?P<proceso>userdel)(?:\[\d+\])?: (?P<_baja>delete user) ''(?P<usuario>[^'']+)''.*'
+  - '(?P<fecha>[A-Z][a-z]{2} +\d+ [\d:]{8}|\d{4}-\S+) (?P<equipo>\S+) (?P<proceso>usermod|gpasswd)(?:\[\d+\])?: (?P<_grupo>add) ''(?P<usuario>[^'']+)'' to group ''(?P<grupo>[^'']+)''.*'
+  - '(?P<fecha>[A-Z][a-z]{2} +\d+ [\d:]{8}|\d{4}-\S+) (?P<equipo>\S+) (?P<proceso>passwd)(?:\[\d+\])?: .*(?P<_clave>password changed) for (?P<usuario>\S+).*'
+  - '(?P<fecha>[A-Z][a-z]{2} +\d+ [\d:]{8}|\d{4}-\S+) (?P<equipo>\S+) (?P<proceso>(?!filterlog\b)[^\s:\[]+)(?:\[\d+\])?: .*'
+reglas:
+  - {si: {_ssh: Failed}, poner: {accion: Acceso fallido}}
+  - {si: {_ssh: Accepted}, poner: {accion: Acceso correcto}}
+  - {si: {_login: '.*'}, poner: {accion: Acceso fallido}}
+  - {si: {_sudo: '.*COMMAND=.*'}, poner: {accion: Uso de administrador}}
+  - {si: {_sudo: '.*(incorrect password attempt|NOT in sudoers).*'}, poner: {accion: Administrador denegado}}
+  - {si: {_alta: '.*'}, poner: {accion: Cuenta creada}}
+  - {si: {_baja: '.*'}, poner: {accion: Cuenta borrada}}
+  - {si: {_grupo: '.*'}, poner: {accion: Cambio de grupo}}
+  - {si: {_clave: '.*'}, poner: {accion: Cambio de contraseña}}
+  - {si: {cuenta_inexistente: '.*'}, poner: {cuenta_inexistente: 'Sí'}}

@@ -1,0 +1,30 @@
+# pfSense: /var/log/filter.log en formato BSD, el que trae de fábrica. Cada línea es un paquete que registró una regla.
+# https://docs.netgate.com/pfsense/en/latest/monitoring/logs/raw-filter-format.html
+# Patrones: TCP, UDP, ICMP y otros protocolos en IPv4; los mismos en IPv6; y accesos a la página de administración.
+# «regla» es el identificador fijo (tracker); «regla_numero» es su posición y cambia al editar las reglas.
+fecha: fecha
+requeridos: [equipo]
+identidad: equipo   # para avisar si el log parece de otra institución
+patrones:
+  - '(?P<fecha>[A-Z][a-z]{2} +\d+ [\d:]{8}|\d{4}-\S+) (?P<equipo>\S+) (?P<proceso>filterlog)(?:\[\d+\])?: (?P<regla_numero>\d*),[^,]*,[^,]*,(?P<regla>[^,]*),(?P<interfaz>[^,]+),(?P<motivo>[^,]+),(?P<resultado>[^,]+),(?P<_sentido>[^,]+),(?P<ip_version>4),(?:[^,]*,){7}(?P<protocolo>(?i:tcp)),(?P<paquete_bytes>\d+),(?P<ip_origen>[\d.]+),(?P<ip_destino>[\d.]+),(?P<puerto_origen>\d+),(?P<puerto_destino>\d+),\d*(?:,(?P<tcp_indicadores>[^,]*)(?:,.*)?)?'
+  - '(?P<fecha>[A-Z][a-z]{2} +\d+ [\d:]{8}|\d{4}-\S+) (?P<equipo>\S+) (?P<proceso>filterlog)(?:\[\d+\])?: (?P<regla_numero>\d*),[^,]*,[^,]*,(?P<regla>[^,]*),(?P<interfaz>[^,]+),(?P<motivo>[^,]+),(?P<resultado>[^,]+),(?P<_sentido>[^,]+),(?P<ip_version>4),(?:[^,]*,){7}(?P<protocolo>(?i:udp)),(?P<paquete_bytes>\d+),(?P<ip_origen>[\d.]+),(?P<ip_destino>[\d.]+),(?P<puerto_origen>\d+),(?P<puerto_destino>\d+),\d*(?:,.*)?'
+  - '(?P<fecha>[A-Z][a-z]{2} +\d+ [\d:]{8}|\d{4}-\S+) (?P<equipo>\S+) (?P<proceso>filterlog)(?:\[\d+\])?: (?P<regla_numero>\d*),[^,]*,[^,]*,(?P<regla>[^,]*),(?P<interfaz>[^,]+),(?P<motivo>[^,]+),(?P<resultado>[^,]+),(?P<_sentido>[^,]+),(?P<ip_version>4),(?:[^,]*,){7}(?P<protocolo>(?i:icmp(?:v?6)?)),(?P<paquete_bytes>\d+),(?P<ip_origen>[\d.]+),(?P<ip_destino>[\d.]+)(?:,(?P<icmp_tipo>[^,]*)(?:,.*)?)?'
+  - '(?P<fecha>[A-Z][a-z]{2} +\d+ [\d:]{8}|\d{4}-\S+) (?P<equipo>\S+) (?P<proceso>filterlog)(?:\[\d+\])?: (?P<regla_numero>\d*),[^,]*,[^,]*,(?P<regla>[^,]*),(?P<interfaz>[^,]+),(?P<motivo>[^,]+),(?P<resultado>[^,]+),(?P<_sentido>[^,]+),(?P<ip_version>4),(?:[^,]*,){7}(?P<protocolo>(?!(?i:tcp|udp|icmp(?:v?6)?),)[^,]+),(?P<paquete_bytes>\d+),(?P<ip_origen>[\d.]+),(?P<ip_destino>[\d.]+)(?:,.*)?'
+  - '(?P<fecha>[A-Z][a-z]{2} +\d+ [\d:]{8}|\d{4}-\S+) (?P<equipo>\S+) (?P<proceso>filterlog)(?:\[\d+\])?: (?P<regla_numero>\d*),[^,]*,[^,]*,(?P<regla>[^,]*),(?P<interfaz>[^,]+),(?P<motivo>[^,]+),(?P<resultado>[^,]+),(?P<_sentido>[^,]+),(?P<ip_version>6),(?:[^,]*,){3}(?P<protocolo>(?i:tcp)),\d+,(?P<paquete_bytes>\d+),(?P<ip_origen>[\da-fA-F:.]+),(?P<ip_destino>[\da-fA-F:.]+),(?P<puerto_origen>\d+),(?P<puerto_destino>\d+),\d*(?:,(?P<tcp_indicadores>[^,]*)(?:,.*)?)?'
+  - '(?P<fecha>[A-Z][a-z]{2} +\d+ [\d:]{8}|\d{4}-\S+) (?P<equipo>\S+) (?P<proceso>filterlog)(?:\[\d+\])?: (?P<regla_numero>\d*),[^,]*,[^,]*,(?P<regla>[^,]*),(?P<interfaz>[^,]+),(?P<motivo>[^,]+),(?P<resultado>[^,]+),(?P<_sentido>[^,]+),(?P<ip_version>6),(?:[^,]*,){3}(?P<protocolo>(?i:udp)),\d+,(?P<paquete_bytes>\d+),(?P<ip_origen>[\da-fA-F:.]+),(?P<ip_destino>[\da-fA-F:.]+),(?P<puerto_origen>\d+),(?P<puerto_destino>\d+),\d*(?:,.*)?'
+  - '(?P<fecha>[A-Z][a-z]{2} +\d+ [\d:]{8}|\d{4}-\S+) (?P<equipo>\S+) (?P<proceso>filterlog)(?:\[\d+\])?: (?P<regla_numero>\d*),[^,]*,[^,]*,(?P<regla>[^,]*),(?P<interfaz>[^,]+),(?P<motivo>[^,]+),(?P<resultado>[^,]+),(?P<_sentido>[^,]+),(?P<ip_version>6),(?:[^,]*,){3}(?P<protocolo>(?i:icmp(?:v?6)?)),\d+,(?P<paquete_bytes>\d+),(?P<ip_origen>[\da-fA-F:.]+),(?P<ip_destino>[\da-fA-F:.]+)(?:,(?P<icmp_tipo>[^,]*)(?:,.*)?)?'
+  - '(?P<fecha>[A-Z][a-z]{2} +\d+ [\d:]{8}|\d{4}-\S+) (?P<equipo>\S+) (?P<proceso>filterlog)(?:\[\d+\])?: (?P<regla_numero>\d*),[^,]*,[^,]*,(?P<regla>[^,]*),(?P<interfaz>[^,]+),(?P<motivo>[^,]+),(?P<resultado>[^,]+),(?P<_sentido>[^,]+),(?P<ip_version>6),(?:[^,]*,){3}(?P<protocolo>(?!(?i:tcp|udp|icmp(?:v?6)?),)[^,]+),\d+,(?P<paquete_bytes>\d+),(?P<ip_origen>[\da-fA-F:.]+),(?P<ip_destino>[\da-fA-F:.]+)(?:,.*)?'
+  - '(?P<fecha>[A-Z][a-z]{2} +\d+ [\d:]{8}|\d{4}-\S+) (?P<equipo>\S+) (?P<proceso>php-fpm)(?:\[\d+\])?: \S+: (?P<_acceso>webConfigurator authentication error) for user ''(?P<usuario>.*)'' from: (?P<ip_origen>[\da-fA-F:.]+)'
+  - '(?P<fecha>[A-Z][a-z]{2} +\d+ [\d:]{8}|\d{4}-\S+) (?P<equipo>\S+) (?P<proceso>php-fpm)(?:\[\d+\])?: \S+: (?P<_acceso>Successful login) for user ''(?P<usuario>.*)'' from: (?P<ip_origen>[\da-fA-F:.]+)(?: \([^()]*\))?'
+reglas:
+  - {si: {resultado: pass}, poner: {accion: Permitido}}
+  - {si: {resultado: block|reject}, poner: {accion: Bloqueado}}
+  - {si: {_acceso: 'webConfigurator.*'}, poner: {accion: Acceso fallido}}
+  - {si: {_acceso: 'Successful.*'}, poner: {accion: Acceso correcto}}
+  - {si: {_sentido: in}, poner: {sentido: Entrada}}
+  - {si: {_sentido: out}, poner: {sentido: Salida}}
+  # IPv4 escribe «udp» e IPv6 «UDP»
+  - {si: {protocolo: '(?i)tcp'}, poner: {protocolo: TCP}}
+  - {si: {protocolo: '(?i)udp'}, poner: {protocolo: UDP}}
+  - {si: {protocolo: '(?i)icmp'}, poner: {protocolo: ICMP}}
+numeros: [paquete_bytes]

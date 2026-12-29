@@ -1,0 +1,38 @@
+/* Identidad: docs/IDENTIDAD.md. El naranja se reserva para las alertas de seguridad;
+   --hecho y --atraso, para el estado de las entregas sobre la barra. */
+:root {
+  color-scheme: light;
+  --azul: #174a6b; --negro: #000; --tenue: #50545c; --linea: #d5d8de; --fondo: #f3f4f6; --alerta: #c2410c;
+  --circuito: #8fc1d0; --claro: #dce9ee; --suave: #e8f0f3; --hecho: #5fe39a; --atraso: #ff7a7a;
+  --curva: cubic-bezier(.2, .8, .2, 1);
+  --titulos: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+  --lado: max(20px, calc((100% - 1280px) / 2));
+}
+* { box-sizing: border-box; min-width: 0 }
+html { height: 100% }
+body { min-height: 100%; margin: 0; font: 14px/1.5 system-ui, "Segoe UI", Roboto, "Liberation Sans", Arial, sans-serif; color: var(--negro); background: #fff }
+h1, h2, h3 { font-family: var(--titulos); margin: 0; line-height: 1.15 }
+button, input, select { font: inherit; color: inherit }
+button { cursor: pointer; border: 1px solid var(--linea); background: #fff; border-radius: 6px; min-height: 40px; padding: 0 14px }
+button:hover { border-color: var(--azul) }
+button:disabled { cursor: default }
+button:active:enabled { scale: .98 } button, input, select { transition: background .15s, border-color .15s, color .15s, scale .1s }
+.principal { background: var(--azul); border-color: var(--azul); color: #fff }
+.principal:hover:enabled { background: #000; border-color: #000 }
+.principal:disabled { opacity: .5 }
+.ancho { width: 100%; margin-top: 20px }
+.enlace { border: 0; padding: 0; background: none; color: var(--azul); text-decoration: underline; text-underline-offset: 3px }
+:focus-visible { outline: 3px solid #000; outline-offset: 2px }
+input, select { border: 1px solid #8b9099; border-radius: 6px; min-height: 44px; padding: 0 10px; background: #fff; width: 100% }
+label { display: block; font-weight: bold; margin: 16px 0 6px }
+.casilla { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 14px 0 0; cursor: pointer }
+.casilla input { width: 20px; min-height: 20px; height: 20px; margin: 0; accent-color: var(--azul); cursor: pointer }
+[hidden] { display: none !important }
+.tenue { color: var(--tenue) }
+.nota { color: var(--tenue); font-size: 13px; margin: 6px 0 0 } .nota b { color: #000 }
+.error { border-left: 3px solid #000; padding-left: 10px; font-weight: bold }
+.oculto { position: absolute; clip-path: inset(50%) }
+.icono { width: 21px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.icono.gira { animation: gira 1s linear infinite }
+@keyframes entra { from { opacity: 0; transform: translateY(12px) } }
+@keyframes gira { to { transform: rotate(360deg) } }

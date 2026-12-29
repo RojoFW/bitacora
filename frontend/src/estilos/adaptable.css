@@ -1,0 +1,12 @@
+@media (max-width: 820px) {
+  .barra { position: static } .tiempo { flex-wrap: wrap; gap: 6px 2px } .claves { order: 1; flex-basis: 100%; display: flex; gap: 18px; padding: 0 }
+  .contexto > button { font-size: 20px } .contexto i { display: none }
+  .ventana { overflow-x: auto; scrollbar-width: none } .meses { width: 768px } .tramo { text-align: left } .tramo span { position: sticky; left: 20px }
+  .cifras { gap: 16px 26px } .cifra.elegida b { font-size: 62px } .cambio { text-align: left; flex-basis: 100% }
+  .dias .salta { visibility: hidden } .dias span { overflow: visible } .grafico { height: 190px }
+  .listas { grid-template-columns: minmax(0, 1fr); padding: 0 } .por-dia header > div { flex-basis: 100% }
+  .vacio h1 { font-size: 32px } .marca-de-agua { display: none }
+}
+@media (max-width: 760px) { .acceso { grid-template-columns: 1fr; grid-template-rows: 26vh 1fr } }
+@media (max-width: 560px) { .acciones { gap: 0 } .acciones > button { min-width: 38px; padding: 0 6px } .acciones > .b-subir { margin-right: 2px } .acciones > .aparte { margin-left: 6px } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important } }

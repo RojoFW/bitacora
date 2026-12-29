@@ -1,0 +1,4 @@
+# Solo para ejecutar las pruebas (backend/pruebas). No se incluyen en la imagen.
+-r requirements.txt
+pytest==8.3.4
+httpx==0.28.1

@@ -1,0 +1,75 @@
+# Dashboard de Suricata. Esta definición genera la pantalla y el informe PDF.
+# Guía para agregar otro tipo de log: tipos/LEEME.md
+# Nombre que leen los usuarios en el portal, las notificaciones y los informes. Sin términos técnicos.
+nombre: Eventos de seguridad de la red
+
+paneles:
+  - tipo: total
+    titulo: Eventos
+
+  - tipo: total
+    titulo: Alertas
+    filtro: {clase: alert}
+    color: alerta
+
+  - tipo: por_dia
+    titulo: Eventos por día
+    ayuda: Todo lo que registró la red, sea normal o sospechoso.
+
+  - tipo: por_dia
+    titulo: Alertas por día
+    ayuda: Actividad sospechosa. Fíjate en los días que destacan.
+    filtro: {clase: alert}
+    color: alerta
+
+  # Las listas salen con la cifra que tiene su mismo filtro
+  - tipo: top
+    titulo: Direcciones con más alertas
+    ayuda: Empieza a revisar por la primera.
+    filtro: {clase: alert}
+    campo: ip_origen
+    limite: 5
+    color: alerta
+
+  - tipo: top
+    titulo: Alertas más repetidas
+    ayuda: Qué se detectó y cuántas veces.
+    filtro: {clase: alert}
+    campo: firma
+    limite: 5
+    color: alerta
+
+  - tipo: top
+    titulo: Direcciones con más eventos
+    ayuda: Mucha actividad no es mala por sí sola.
+    campo: ip_origen
+    limite: 5
+
+  - tipo: top
+    titulo: Eventos más comunes
+    ayuda: Qué clase de actividad registró la red.
+    campo: clase
+    limite: 5
+    nombres:
+      alert: Alertas de seguridad
+      anomaly: Tráfico anómalo
+      dns: Consultas de nombres (DNS)
+      fileinfo: Archivos transferidos
+      flow: Conexiones
+      netflow: Conexiones, por sentido
+      http: Páginas web sin cifrar (HTTP)
+      tls: Conexiones cifradas (TLS)
+      quic: Conexiones cifradas (QUIC)
+      ssh: Accesos remotos (SSH)
+      rdp: Escritorio remoto (RDP)
+      smb: Carpetas compartidas (SMB)
+      smtp: Correo enviado (SMTP)
+      ftp: Transferencias FTP
+      ftp_data: Archivos por FTP
+      dhcp: Asignación de direcciones (DHCP)
+      krb5: Inicios de sesión (Kerberos)
+      snmp: Gestión de equipos (SNMP)
+      tftp: Transferencias TFTP
+      nfs: Archivos en red (NFS)
+      drop: Tráfico bloqueado
+      stats: Estadísticas de Suricata

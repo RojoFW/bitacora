@@ -1,0 +1,85 @@
+# Suricata: archivo eve.json, un objeto JSON por línea.
+# Se guardan los campos útiles para seguridad aunque ningún panel los use todavía: el archivo original
+# no se conserva y un panel nuevo solo puede usar lo que haya aquí.
+# https://docs.suricata.io/en/latest/output/eve/eve-json-format.html
+fecha: timestamp
+requeridos: [clase]
+identidad: sensor
+extraer:
+  # Conexión
+  clase: event_type
+  sensor: host
+  interfaz: in_iface
+  vlan: vlan
+  id_flujo: flow_id
+  id_comunidad: community_id
+  ip_origen: src_ip
+  puerto_origen: src_port
+  ip_destino: dest_ip
+  puerto_destino: dest_port
+  protocolo: proto
+  aplicacion: app_proto
+  sentido: direction
+  # Alerta
+  accion: alert.action
+  firma: alert.signature
+  firma_id: alert.signature_id
+  categoria: alert.category
+  gravedad: alert.severity
+  mitre_tactica: alert.metadata.mitre_tactic_name
+  mitre_tecnica: alert.metadata.mitre_technique_id
+  cve: alert.metadata.cve
+  malware: alert.metadata.malware_family
+  objetivo: alert.metadata.attack_target
+  # Tráfico
+  bytes_enviados: [flow.bytes_toserver, netflow.bytes]
+  bytes_recibidos: flow.bytes_toclient
+  paquetes_enviados: [flow.pkts_toserver, netflow.pkts]
+  paquetes_recibidos: flow.pkts_toclient
+  duracion: [flow.age, netflow.age]
+  estado_flujo: flow.state
+  motivo_fin: flow.reason
+  flujo_con_alerta: flow.alerted
+  # Navegación
+  sitio: [http.hostname, tls.sni, quic.sni]
+  url: http.url
+  metodo: http.http_method
+  codigo: http.status
+  agente: http.http_user_agent
+  referencia: http.http_refer
+  tipo_contenido: http.http_content_type
+  ip_real: [http.xff, xff]
+  # DNS: la forma de los datos cambia según la versión
+  dns_consulta: [dns.rrname, dns.queries.0.rrname, dns.query.0.rrname]
+  dns_tipo: [dns.rrtype, dns.queries.0.rrtype, dns.query.0.rrtype]
+  dns_respuesta: dns.rcode
+  # Cifrado
+  tls_version: tls.version
+  tls_titular: tls.subject
+  tls_emisor: tls.issuerdn
+  tls_huella: tls.fingerprint
+  tls_vence: tls.notafter
+  ja3: [tls.ja3.hash, quic.ja3.hash]
+  ja3s: [tls.ja3s.hash, quic.ja3s.hash]
+  ja4: [tls.ja4, quic.ja4]
+  # Archivos
+  archivo: [fileinfo.filename, smb.filename]
+  archivo_tipo: fileinfo.magic
+  archivo_bytes: fileinfo.size
+  archivo_md5: fileinfo.md5
+  archivo_sha256: fileinfo.sha256
+  # Accesos y otros servicios
+  usuario: [krb5.cname, smb.ntlmssp.user, rdp.cookie]
+  equipo: [smb.ntlmssp.host, dhcp.hostname]
+  mac: dhcp.client_mac
+  ip_asignada: dhcp.assigned_ip
+  ssh_cliente: ssh.client.software_version
+  ssh_servidor: ssh.server.software_version
+  smb_orden: smb.command
+  smb_recurso: smb.share
+  correo_remitente: [smtp.mail_from, email.from]
+  correo_destinatario: [smtp.rcpt_to, email.to]
+  correo_asunto: email.subject
+  anomalia: anomaly.event
+  anomalia_tipo: anomaly.type
+numeros: [bytes_enviados, bytes_recibidos, paquetes_enviados, paquetes_recibidos, duracion, archivo_bytes]

@@ -1,0 +1,96 @@
+{# Informe de una institución o, con «entregas», el conjunto. Identidad: docs/IDENTIDAD.md. #}
+{# Los mismos valores que :root en frontend/src/estilos/base.css. Son variables de la plantilla y no de CSS porque
+   WeasyPrint no aplica los estilos de la página dentro de un SVG #}
+{% set COLORES = {"marca": "#174a6b", "alerta": "#c2410c", "texto": "#000", "tenue": "#50545c", "linea": "#d5d8de", "eje": "#8b9099"} %}
+{% set TITULOS = '"Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif' %}
+{% set TEXTO = '"Liberation Sans", Arial, sans-serif' %}
+{% macro panel(p) %}
+<section class="panel {{ p.tipo }} {{ p.color }}">
+  <h3>{{ p.titulo }}</h3>
+  {% if p.ayuda %}<p class="nota ayuda">{{ p.ayuda }}</p>{% endif %}
+  {% if p.tipo == 'total' %}
+    <p class="cifra">{{ p.valor|miles }}</p>
+    {% if p.mes_anterior %}<p class="nota">{{ variacion(p.valor, p.anterior) }} respecto a {{ '' if completo else 'los mismos días de ' }}{{ p.mes_anterior }}</p>{% endif %}
+  {% elif not p.filas or p.filas|sum(attribute=1) == 0 %}
+    <p class="nota">Sin registros en este período.</p>
+  {% elif p.tipo == 'por_dia' %}
+    {% set m = tope([p.filas|map(attribute=1)|max, (p.filas_anteriores or [0])|select("number")|max]|max) %}
+    {% if p.filas_anteriores %}<p class="nota">Detrás, en gris, el mismo día de {{ p.mes_anterior }}.</p>{% endif %}
+    {% set paso = 690 / p.filas|length %}
+    <svg viewBox="0 0 760 166" width="100%">
+      {% for y, v in [(10, m), (70, m / 2), (130, 0)] %}
+      <line x1="60" x2="756" y1="{{ y }}" y2="{{ y }}" stroke="{{ COLORES.eje if loop.last else COLORES.linea }}"/>
+      {% if v == v|int %}<text fill="{{ COLORES.tenue }}" font-size="9" font-family='{{ TEXTO|safe }}' x="52" y="{{ y + 4 }}" text-anchor="end">{{ v|int|miles }}</text>{% endif %}
+      {% endfor %}
+      {% for dia, n in p.filas %}
+      {% set centro = 63 + (loop.index0 + 0.5) * paso %}
+      {% set antes = p.filas_anteriores[loop.index0] if p.filas_anteriores else none %}
+      {% if antes %}<rect x="{{ centro - [paso * 0.43, 34]|min }}" y="{{ 130 - 120 * antes / m }}" width="{{ [paso * 0.86, 68]|min }}" height="{{ 120 * antes / m }}" fill="{{ COLORES.tenue }}" fill-opacity="0.3"/>{% endif %}
+      <rect x="{{ centro - [paso * 0.25, 20]|min }}" y="{{ 130 - 120 * n / m }}" width="{{ [paso * 0.5, 40]|min }}" height="{{ 120 * n / m }}" fill="{{ COLORES[p.color] }}"/>
+      <text fill="{{ COLORES.tenue }}" font-size="9" font-family='{{ TEXTO|safe }}' x="{{ centro }}" y="144" text-anchor="middle">{{ dia }}</text>
+      {% endfor %}
+      <text fill="{{ COLORES.texto }}" font-size="9" font-weight="bold" font-family='{{ TEXTO|safe }}' x="408" y="161" text-anchor="middle">Día del mes</text>
+    </svg>
+  {% else %}
+    {% if p.filas_anteriores %}<p class="nota">Detrás, en gris, {{ p.mes_anterior }}; a la derecha, la diferencia.</p>{% endif %}
+    {% set mayor = [p.filas[0][1], (p.filas_anteriores or [0])|max]|max %}
+    <table>{% for nombre, n in p.filas %}
+      <tr><td class="nombre">{{ p.nombres.get(nombre, nombre) }}</td><td class="pista">{% if p.filas_anteriores %}<i style="width: {{ 100 * p.filas_anteriores[loop.index0] / mayor }}%"></i>{% endif %}<div style="width: {{ 100 * n / mayor }}%"></div></td><td class="valor">{{ n|miles }}</td>{% if p.filas_anteriores %}<td class="diferencia">{{ diferencia(n, p.filas_anteriores[loop.index0]) }}</td>{% endif %}</tr>{% endfor %}
+    </table>
+  {% endif %}
+</section>
+{% endmacro %}
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe: {{ titulo }}, {{ periodo }}</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm;
+    @bottom-left { content: "Generado el {{ generado }}"; font: 7.5pt {{ TEXTO|safe }}; color: {{ COLORES.tenue }} }
+    @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 7.5pt {{ TEXTO|safe }}; color: {{ COLORES.tenue }} } }
+  body { font: 9pt/1.45 {{ TEXTO|safe }}; margin: 0; color: {{ COLORES.texto }} }
+  h1, h2, h3, .cifra { font-family: {{ TITULOS|safe }}; margin: 0; line-height: 1.15 }
+  header { position: relative; min-height: 21mm; padding-right: 34mm; border-bottom: 2pt solid {{ COLORES.marca }}; padding-bottom: 4mm }
+  header img { position: absolute; right: 0; top: 0; width: 27mm }
+  h1 { font-size: 24pt }
+  header p { margin: 2mm 0 0; font-size: 11pt }
+  h2 { font-size: 15pt; color: {{ COLORES.marca }}; margin: 6mm 0 3mm; break-after: avoid }
+  h3 { font-size: 10.5pt; margin-bottom: 2mm }
+  .panel { break-inside: avoid; margin-bottom: 6mm }
+  .totales { display: flex; gap: 18mm }
+  .listas { display: flex; justify-content: space-between; break-inside: avoid; margin-bottom: 5mm } .listas .panel { width: 48%; margin-bottom: 2mm }
+  svg { display: block }
+  .cifra { font-size: 26pt; font-weight: bold }
+  .alerta .cifra { color: {{ COLORES.alerta }} }
+  .nota { margin: 1mm 0 0; color: {{ COLORES.tenue }}; font-size: 8pt } .ayuda { margin: .5mm 0 2mm }
+  table { width: 100%; border-collapse: collapse } td { padding: 1mm 0; vertical-align: middle }
+  .nombre { width: 56%; padding-right: 3mm; overflow-wrap: anywhere } .valor { width: 11mm; text-align: right; font-weight: bold }
+  .diferencia { width: 11mm; text-align: right; color: {{ COLORES.tenue }}; font-size: 8pt }
+  .pista { position: relative } .pista i { position: absolute; left: 0; top: 1mm; height: 4mm; background: {{ COLORES.tenue }}; opacity: .3 }
+  .pista div { position: relative; height: 2mm; margin: 1mm 0; background: {{ COLORES.marca }} } .alerta .pista div { background: {{ COLORES.alerta }} }
+  .entregas td, .entregas th { border-bottom: .5pt solid {{ COLORES.linea }}; padding: 1.6mm 0; text-align: left }
+  .falta { font-weight: bold }
+</style>
+</head>
+<body>
+<header><div><h1>{{ titulo }}</h1><p>{{ periodo }}</p></div><img src="logo-vertical.svg" alt="Bitácora"></header>
+{% if entregas is not none %}
+<h2>Entregas</h2>
+<table class="entregas">
+  <tr><th>Institución</th>{% for nombre, _ in entregas[0][1] %}<th>{{ nombre }}</th>{% endfor %}</tr>
+  {% for institucion, tipos in entregas %}
+  <tr><td>{{ institucion }}</td>{% for _, hecha in tipos %}<td class="{{ '' if hecha else 'falta' }}">{{ 'Entregado' if hecha else 'Sin entregar' }}</td>{% endfor %}</tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% for s in secciones %}
+<h2>{{ s.nombre }}</h2>
+{% if s.con_datos %}
+<div class="totales">{% for p in s.paneles if p.tipo == 'total' %}{{ panel(p) }}{% endfor %}</div>
+{% for p in s.paneles if p.tipo == 'por_dia' %}{{ panel(p) }}{% endfor %}
+{% for fila in s.paneles|selectattr("tipo", "equalto", "top")|batch(2) %}<div class="listas">{% for p in fila %}{{ panel(p) }}{% endfor %}</div>{% endfor %}
+{% else %}<p>Sin datos entregados en este período.</p>{% endif %}
+{% endfor %}
+</body>
+</html>

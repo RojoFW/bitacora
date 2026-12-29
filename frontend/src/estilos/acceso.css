@@ -1,0 +1,20 @@
+/* Acceso */
+.acceso { min-height: 100vh; background: #fff; display: grid; grid-template-columns: 1.25fr 1fr }
+.arte { background: var(--azul); position: relative; overflow: hidden }
+.arte svg { position: absolute; width: 100%; height: 100%; fill: none; stroke: var(--circuito); stroke-width: 14; stroke-linecap: round; opacity: .55 }
+.arte path { stroke-dasharray: 1; animation: traza .9s calc(var(--n, 0) * 90ms) var(--curva) both }
+@keyframes traza { from { stroke-dashoffset: 1; opacity: 0 } }
+.formulario { align-self: center; width: min(400px, 100%); margin: auto; padding: 24px }
+.formulario > * { animation: entra .45s var(--curva) both } .formulario > :nth-child(2) { animation-delay: 60ms } .formulario > :nth-child(n + 3) { animation-delay: 120ms }
+.formulario h1 { font-size: 34px; margin: 28px 0 24px }
+.formulario .volver { color: var(--tenue); margin: 20px 0 -16px -8px } .formulario .volver:hover { background: var(--suave); color: var(--azul) }
+.formulario input { min-height: 48px; font-size: 16px } .formulario .principal { min-height: 48px; margin: 0; font-weight: bold; font-size: 15px }
+.formulario .ayuda { margin-top: 18px }
+/* El hueco del error está siempre: así el formulario no cambia de tamaño */
+.formulario .fallo { min-height: 72px; display: grid; align-items: center }
+.fallo p { margin: 0; padding: 10px 14px; border-radius: 6px; background: #000; color: #fff; font-weight: bold; line-height: 1.4; animation: niega .4s both }
+@keyframes niega { from { opacity: 0; transform: translateX(-10px) } 40% { opacity: 1; transform: translateX(6px) } 70% { transform: translateX(-3px) } }
+.con-error input { border-color: #000; box-shadow: inset 0 0 0 1px #000 }
+.campo-clave { position: relative } .campo-clave input { padding-right: 52px }
+.campo-clave button { position: absolute; inset: 0 0 0 auto; width: 48px; min-height: 0; padding: 0; border: 0; background: none; color: var(--tenue); display: grid; place-items: center } .campo-clave button:hover { color: var(--azul) }
+.campo-clave input::-ms-reveal { display: none }

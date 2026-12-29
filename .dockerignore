@@ -1,0 +1,16 @@
+**/node_modules
+**/__pycache__
+**/pruebas
+lector/target/**
+!lector/target/release/lector-logs
+**/*.md
+.git
+.codegraph
+.claude
+marca
+.env
+certs
+paquete
+descargas
+copias
+tipos-preparados

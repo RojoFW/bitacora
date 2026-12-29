@@ -1,0 +1,5 @@
+{
+  "positive": ["Adapta el portal a la marca de otra empresa, el manual está en marca/", "Cambia los colores corporativos y el logo por los de este PDF", "Necesito una versión de marca blanca del portal para un cliente nuevo"],
+  "near_miss": ["Agrega un dashboard para los logs del cortafuegos", "Cambia el nombre de Suricata en los informes", "Mueve el botón de exportar a la izquierda"],
+  "holdout": ["Mañana este sistema tiene que verse como de otra compañía"]
+}

@@ -1,0 +1,116 @@
+name: portal_logs
+
+x-comun: &comun
+  pull_policy: never
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+
+services:
+  # Única entrada al sistema: interfaz y API
+  portal:
+    build: { context: ., dockerfile: caddy/Dockerfile }
+    image: bitacora-portal:${VERSION:?ejecuta ./portal.sh instalar}
+    <<: *comun
+    mem_limit: 256m
+    read_only: true
+    cap_drop: [ALL]
+    # DAC_OVERRIDE: leer certs/, que en el servidor pertenece a otro usuario y es privado
+    cap_add: [DAC_OVERRIDE, NET_BIND_SERVICE]
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "80"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+    environment:
+      PORTAL_IP: ${PORTAL_IP:-127.0.0.1}
+      PORTAL_NOMBRE: ${PORTAL_NOMBRE:-localhost}
+      PUERTO_HTTPS: ${PUERTO_HTTPS:-443}
+      MAX_SUBIDA_MB: ${MAX_SUBIDA_MB:-2048}
+    ports:
+      - "${PORTAL_IP:-127.0.0.1}:${PUERTO_HTTP:-80}:80"
+      - "${PORTAL_IP:-127.0.0.1}:${PUERTO_HTTPS:-443}:443"
+    volumes:
+      - ./certs:/certs:ro
+      - certificados:/data # autoridad interna: si se pierde, los navegadores dejan de confiar
+    depends_on:
+      backend: { condition: service_healthy }
+    networks: [entrada, interna]
+
+  # Usuarios, subidas, eventos (DuckDB), notificaciones e informes
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    image: bitacora-backend:${VERSION:?ejecuta ./portal.sh instalar}
+    <<: *comun
+    mem_limit: 1g
+    pids_limit: 200
+    cap_drop: [ALL]
+    environment:
+      ZONA_HORARIA: ${ZONA_HORARIA:-America/Havana}
+      MESES_RETENCION: ${MESES_RETENCION:-12}
+      MAX_SUBIDA_MB: ${MAX_SUBIDA_MB:-2048}
+      COOKIE_SEGURA: si
+      VERSION: ${VERSION:?ejecuta ./portal.sh instalar}
+      BOT_SECRETO: ${BOT_TOKEN:+${BOT_SECRETO:-}} # sin bot no hay Telegram; el token no se le da a este servicio
+      CORREO_SECRETO: ${CORREO_SERVIDOR:+${BOT_SECRETO:-}} # lo mismo: solo dice que hay correo
+      TELEGRAM_BOT: ${TELEGRAM_BOT:-}
+      TELEGRAM_INFORMES: ${TELEGRAM_INFORMES-si} # sin «:»: vacío no es «si», es un error
+    healthcheck:
+      # Con bash: arrancar Python cada 5 s gastaba 8 veces más CPU. La imagen no trae curl.
+      # Espera la respuesta 200: un proceso colgado también acepta conexiones.
+      test:
+        - CMD
+        - bash
+        - -c
+        - 'exec 3<>/dev/tcp/127.0.0.1/8000 && printf "GET /salud HTTP/1.0\r\n\r\n" >&3 && read -rt 4 l <&3 && [[ $$l == *" 200 "* ]]'
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - datos:/data
+      - ${COPIAS_RUTA:-./copias}:/copias # copias de seguridad
+    networks: [interna]
+
+  # Telegram y correo: avisos e informes. El único que sale a internet; no publica ningún puerto
+  bot:
+    profiles: [telegram] # lo activa el instalador si hay BOT_TOKEN o CORREO_SERVIDOR
+    build: { context: ., dockerfile: telegram/Dockerfile }
+    image: bitacora-bot:${VERSION:?ejecuta ./portal.sh instalar}
+    <<: *comun
+    mem_limit: 128m
+    pids_limit: 100
+    read_only: true
+    cap_drop: [ALL]
+    environment:
+      BOT_TOKEN: ${BOT_TOKEN:-}
+      BOT_SECRETO: ${BOT_SECRETO:-}
+      API_ID: ${API_ID:-}
+      API_HASH: ${API_HASH:-}
+      CORREO_SERVIDOR: ${CORREO_SERVIDOR:-}
+      CORREO_PUERTO: ${CORREO_PUERTO:-587}
+      CORREO_SEGURIDAD: ${CORREO_SEGURIDAD:-starttls}
+      CORREO_USUARIO: ${CORREO_USUARIO:-}
+      CORREO_CLAVE: ${CORREO_CLAVE:-}
+      CORREO_REMITENTE: ${CORREO_REMITENTE:-}
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    volumes:
+      - bot:/data # qué avisos ya se enviaron
+    depends_on:
+      backend: { condition: service_healthy }
+    networks: [interna, salida]
+
+volumes:
+  datos:
+  bot:
+  certificados:
+
+networks:
+  entrada:
+  salida:
+  # Sin salida a internet
+  interna:
+    internal: true

@@ -1,0 +1,27 @@
+# Conexiones registradas por el cortafuegos pfSense. Lector: lector.yaml
+nombre: Conexiones bloqueadas
+
+paneles:
+  - tipo: total
+    titulo: Conexiones bloqueadas
+    filtro: {accion: Bloqueado}
+    color: alerta
+
+  - tipo: por_dia
+    titulo: Conexiones bloqueadas por día
+    filtro: {accion: Bloqueado}
+    color: alerta
+
+  - tipo: top
+    titulo: 5 IP de origen con más bloqueos
+    filtro: {accion: Bloqueado}
+    campo: ip_origen
+    limite: 5
+    color: alerta
+
+  - tipo: top
+    titulo: 5 puertos más atacados
+    filtro: {accion: Bloqueado}
+    campo: puerto_destino
+    limite: 5
+    color: alerta

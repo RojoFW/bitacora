@@ -1,0 +1,57 @@
+# Accesos a servidores Linux. Lector: lector.yaml
+nombre: Accesos a los servidores
+
+paneles:
+  - tipo: total
+    titulo: Accesos fallidos
+    filtro: {accion: Acceso fallido}
+    color: alerta
+
+  - tipo: total
+    titulo: Accesos correctos
+    filtro: {accion: Acceso correcto}
+
+  - tipo: total
+    titulo: Intentos denegados de usar el administrador
+    filtro: {accion: Administrador denegado}
+    color: alerta
+
+  - tipo: total
+    titulo: Cuentas creadas
+    filtro: {accion: Cuenta creada}
+
+  - tipo: por_dia
+    titulo: Accesos fallidos por día
+    filtro: {accion: Acceso fallido}
+    color: alerta
+
+  - tipo: por_dia
+    titulo: Accesos correctos por día
+    filtro: {accion: Acceso correcto}
+
+  - tipo: top
+    titulo: 5 orígenes con más accesos fallidos
+    filtro: {accion: Acceso fallido}
+    campo: origen
+    limite: 5
+    color: alerta
+
+  - tipo: top
+    titulo: 5 cuentas más atacadas
+    filtro: {accion: Acceso fallido}
+    campo: usuario
+    limite: 5
+    color: alerta
+
+  - tipo: top
+    titulo: 5 servidores más atacados
+    filtro: {accion: Acceso fallido}
+    campo: equipo
+    limite: 5
+    color: alerta
+
+  - tipo: top
+    titulo: 5 cuentas que más usan el administrador
+    filtro: {accion: Uso de administrador}
+    campo: usuario
+    limite: 5

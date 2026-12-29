@@ -1,0 +1,21 @@
+[package]
+name = "lector-logs"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.94"
+publish = false
+description = "Convierte un archivo de logs en eventos. Las reglas las da el portal"
+
+[dependencies]
+fancy-regex = "0.22"
+flate2 = "1.1"
+jiff = "1.1"
+serde = { version = "1", features = ["derive"] }
+# raw_value: el texto exacto de cada dato, sin interpretarlo
+serde_json = { version = "1", features = ["raw_value"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

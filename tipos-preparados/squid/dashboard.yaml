@@ -1,0 +1,47 @@
+# Navegación registrada por el proxy Squid. Lector: lector.yaml
+nombre: Navegación por internet
+
+paneles:
+  - tipo: total
+    titulo: Accesos permitidos
+    filtro: {accion: Permitido}
+
+  - tipo: total
+    titulo: Accesos bloqueados
+    filtro: {accion: Bloqueado}
+    color: alerta
+
+  - tipo: por_dia
+    titulo: Accesos permitidos por día
+    filtro: {accion: Permitido}
+
+  - tipo: por_dia
+    titulo: Accesos bloqueados por día
+    filtro: {accion: Bloqueado}
+    color: alerta
+
+  - tipo: top
+    titulo: 5 sitios más visitados
+    filtro: {accion: Permitido}
+    campo: sitio
+    limite: 5
+
+  - tipo: top
+    titulo: 5 sitios más bloqueados
+    filtro: {accion: Bloqueado}
+    campo: sitio
+    limite: 5
+    color: alerta
+
+  - tipo: top
+    titulo: 5 equipos con más accesos
+    filtro: {accion: Permitido}
+    campo: equipo
+    limite: 5
+
+  - tipo: top
+    titulo: 5 equipos con más bloqueos
+    filtro: {accion: Bloqueado}
+    campo: equipo
+    limite: 5
+    color: alerta
